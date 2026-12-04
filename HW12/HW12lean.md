@@ -1,32 +1,60 @@
-/-!
-第 13 週作業：使用 AI 與 minilib 學習 Lean 數學證明
+# Week 13 Assignment: Learning Lean Mathematical Proofs with AI and minilib
 
-一、學習目標
-本作業透過 Lean 4 的定理宣告、邏輯連接詞、自然數運算及證明策略，
-練習將數學敘述轉換成可由系統檢查的形式化證明。
+## 1. Learning Objectives
 
-二、學習方式
-1. 先以自然語言理解欲證明的數學性質。
-2. 將命題寫成 Lean 的 theorem 或 example。
-3. 使用 intro、constructor、exact、apply、simp 等證明策略完成證明。
-4. 透過 Lean 核心型別檢查器確認證明項是否符合定理型別。
+This assignment uses **Lean 4** to study formal mathematical proofs through theorem declarations, logical connectives, natural number arithmetic, and proof tactics.
 
-本檔案採用 Lean 4 核心語法，內容可獨立檢查；學習時可搭配 minilib
-中的範例與說明閱讀。此檔案不假設特定 minilib 套件版本或未確認的模組名稱。
+The main learning objectives are:
 
-三、形式化證明實作
--/
+- Understand how to declare theorems in Lean 4.
+- Convert mathematical statements into formal propositions.
+- Practice logical connectives and mathematical operations.
+- Apply different proof tactics to construct formal proofs.
+- Understand how Lean's type checker verifies mathematical proofs.
 
--- 1. 命題邏輯：合取交換律
--- 數學意義：若 P 且 Q 成立，則 Q 且 P 也成立，反向亦同。
+## 2. Learning Method
+
+The learning process follows four main steps:
+
+1. **Understand the mathematical property:** First, understand the mathematical statement in natural language.
+2. **Formalize the proposition:** Express the mathematical statement using Lean's `theorem` or `example`.
+3. **Construct the proof:** Use tactics such as `intro`, `constructor`, `exact`, `apply`, and `simp` to complete the proof.
+4. **Verify the proof:** Use Lean 4's core type checker to confirm that the proof satisfies the declared theorem.
+
+This assignment uses standard **Lean 4 core syntax**. The code can be checked independently, while minilib examples and explanations can be used as supplementary learning materials. No specific minilib package version or unverified module name is assumed.
+
+## 3. Formal Proof Implementation
+
+This section presents **10 formal proof exercises** covering propositional logic and natural number arithmetic.
+
+### 3.1 Propositional Logic: Conjunction Commutativity
+
+**Mathematical concept:**
+
+If P and Q are both true, then Q and P are also true, and vice versa.
+
+```lean
 theorem and_commutative (P Q : Prop) : P ∧ Q ↔ Q ∧ P := by
   constructor
   · intro h
     exact And.intro h.right h.left
   · intro h
     exact And.intro h.right h.left
+```
 
--- 2. 命題邏輯：析取交換律
+**Explanation:**
+
+- `constructor` separates the equivalence into two directions.
+- `intro` introduces the assumption.
+- `And.intro` constructs a conjunction using the two available proofs.
+
+### 3.2 Propositional Logic: Disjunction Commutativity
+
+**Mathematical concept:**
+
+If P or Q is true, then Q or P is also true, and vice versa.
+
+```lean
 theorem or_commutative (P Q : Prop) : P ∨ Q ↔ Q ∨ P := by
   constructor
   · intro h
@@ -37,67 +65,158 @@ theorem or_commutative (P Q : Prop) : P ∨ Q ↔ Q ∨ P := by
     cases h with
     | inl hq => exact Or.inr hq
     | inr hp => exact Or.inl hp
+```
 
--- 3. 命題邏輯：雙重否定（由命題可推出其雙重否定）
+**Explanation:**
+
+- `cases` handles the two possible cases of a disjunction.
+- `Or.inl` and `Or.inr` construct the corresponding logical alternatives.
+
+### 3.3 Double Negation
+
+**Mathematical concept:**
+
+A proposition implies its double negation.
+
+```lean
 theorem imply_double_negation (P : Prop) : P → ¬¬P := by
   intro hp
   intro hnot
   exact hnot hp
+```
 
--- 4. 自然數加法：零是右單位元
+**Explanation:**
+
+The proof assumes P and then assumes that P is false. These assumptions produce a contradiction, establishing the double negation.
+
+### 3.4 Natural Number Addition: Right Identity
+
+**Mathematical concept:**
+
+Adding zero to the right of a natural number does not change its value.
+
+```lean
 theorem add_zero_example (n : Nat) : n + 0 = n := by
   exact Nat.add_zero n
+```
 
--- 5. 自然數加法：零是左單位元
+### 3.5 Natural Number Addition: Left Identity
+
+**Mathematical concept:**
+
+Adding zero to the left of a natural number does not change its value.
+
+```lean
 theorem zero_add_example (n : Nat) : 0 + n = n := by
   exact Nat.zero_add n
+```
 
--- 6. 自然數加法：交換律
+### 3.6 Natural Number Addition: Commutativity
+
+**Mathematical concept:**
+
+Changing the order of two natural numbers does not change their sum.
+
+```lean
 theorem add_comm_example (m n : Nat) : m + n = n + m := by
   exact Nat.add_comm m n
+```
 
--- 7. 自然數加法：結合律
-theorem add_assoc_example (a b c : Nat) : (a + b) + c = a + (b + c) := by
+### 3.7 Natural Number Addition: Associativity
+
+**Mathematical concept:**
+
+Changing the grouping of natural number addition does not change the result.
+
+```lean
+theorem add_assoc_example (a b c : Nat) :
+    (a + b) + c = a + (b + c) := by
   exact Nat.add_assoc a b c
+```
 
--- 8. 自然數乘法對加法的分配律
-theorem mul_add_example (a b c : Nat) : a * (b + c) = a * b + a * c := by
+### 3.8 Multiplication Distributivity over Addition
+
+**Mathematical concept:**
+
+Multiplication distributes over addition.
+
+```lean
+theorem mul_add_example (a b c : Nat) :
+    a * (b + c) = a * b + a * c := by
   exact Nat.mul_add a b c
+```
 
--- 9. 使用 simp 簡化含有零的算式
+### 3.9 Simplification Using simp
+
+**Mathematical concept:**
+
+Simplify an arithmetic expression containing zero.
+
+```lean
 example (n : Nat) : n + 0 + 0 = n := by
   simp
+```
 
--- 10. 使用 constructor 與 intro 證明雙向蘊含
+**Explanation:**
+
+The `simp` tactic automatically applies known simplification rules to reduce the expression.
+
+### 3.10 Implication Transitivity
+
+**Mathematical concept:**
+
+If P implies Q, and Q implies R, then P implies R.
+
+```lean
 theorem implication_transitivity (P Q R : Prop)
     (hpq : P → Q) (hqr : Q → R) : P → R := by
   intro hp
   apply hqr
   apply hpq
   exact hp
+```
 
-/-!
-四、使用到的 Lean 證明策略
+**Explanation:**
 
-• intro：將前提或全稱量化變數引入目前的證明目標。
-• constructor：將「且」或「若且唯若」等結構拆成子目標。
-• exact：提供一個型別完全符合目前目標的證明。
-• apply：利用已知定理或函數，將目前目標轉換成需要證明的前提。
-• cases：依照析取命題的不同情況分別進行證明。
-• simp：使用 Lean 的簡化規則化簡表達式。
+This proof combines `intro`, `apply`, and `exact` to construct a logical argument step by step.
 
-五、學習心得與反思
-透過本次練習，我理解 Lean 並不是單純將數學答案寫成程式，而是必須
-提供符合命題型別的證明。自然語言中的「交換律」、「結合律」與邏輯
-推論，都能轉換成 Lean 可檢查的定理。
+## 4. Lean Proof Tactics
 
-AI 在學習過程中可以協助解釋語法、提供證明方向，以及指出證明策略
-的用途；但 AI 產生的程式仍需要交由 Lean 檢查，不能只因為文字看起來
-合理就認定證明正確。這次練習也讓我熟悉由目標拆解子目標、逐步完成
-形式化證明的方式。
+The following table summarizes the Lean proof tactics used in this assignment.
 
-六、結論
-本作業完成命題邏輯與自然數運算共十項 Lean 證明練習，涵蓋合取、析取、
-否定、蘊含、加法與乘法性質。透過 Lean 的型別檢查，可以確認每個證明
-是否符合所宣告的定理，進一步體會形式化數學證明的嚴謹性。
--/
+| Tactic | Description |
+|---|---|
+| `intro` | Introduces assumptions or universally quantified variables into the proof context. |
+| `constructor` | Splits a structured goal into smaller subgoals. |
+| `exact` | Provides a proof that exactly matches the current goal. |
+| `apply` | Applies a theorem or function to transform the current goal into its required conditions. |
+| `cases` | Handles different possible cases of an inductive proposition. |
+| `simp` | Simplifies expressions using known simplification rules. |
+
+### Understanding the Proof Tactics
+
+Each tactic has a specific purpose in the proof process. By combining these tactics, a complicated mathematical statement can be divided into smaller and more manageable proof goals.
+
+This approach makes formal proof construction more systematic and easier to understand.
+
+## 5. Learning Reflection
+
+Through this assignment, I gained a better understanding of how Lean transforms mathematical statements into formally verifiable proofs.
+
+I learned that Lean is not simply a programming language for writing mathematical answers. Instead, every theorem requires a proof term that satisfies the expected proposition type.
+
+The exercises helped me understand important mathematical properties such as **commutativity, associativity, distributivity, and logical implication**.
+
+I also became more familiar with proof tactics including `intro`, `constructor`, `exact`, `apply`, `cases`, and `simp`.
+
+AI played an important role in the learning process by helping explain unfamiliar syntax, suggesting proof strategies, and clarifying the purpose of different tactics. However, AI-generated code must still be checked by Lean. A proof that looks reasonable is not necessarily a valid formal proof.
+
+This assignment helped me understand how to break down mathematical goals and complete formal proofs step by step.
+
+## 6. Conclusion
+
+This assignment completed **10 Lean 4 proof exercises** covering propositional logic and natural number arithmetic.
+
+The exercises demonstrated how mathematical properties can be expressed as formal theorems and verified through Lean's type checking system.
+
+By combining AI-assisted learning with Lean's formal verification capabilities, I developed a clearer understanding of mathematical logic, proof construction, and the importance of correctness in formal mathematical proofs.
