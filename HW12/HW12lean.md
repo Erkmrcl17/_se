@@ -1,8 +1,5 @@
-<<<<<<< HEAD
 # Week 13 Assignment: Learning Lean Mathematical Proofs with AI and minilib
 =======
-第 13 週作業：使用 AI 與 minilib 學習 Lean 數學證明
->>>>>>> cc7b49dc4d934ad711bc15dc9d0131ee398d2367
 
 ## 1. Learning Objectives
 
@@ -10,7 +7,6 @@ This assignment uses **Lean 4** to study formal mathematical proofs through theo
 
 The main learning objectives are:
 
-<<<<<<< HEAD
 - Understand how to declare theorems in Lean 4.
 - Convert mathematical statements into formal propositions.
 - Practice logical connectives and mathematical operations.
@@ -18,7 +14,6 @@ The main learning objectives are:
 - Understand how Lean's type checker verifies mathematical proofs.
 =======
 三、形式化證明實作
->>>>>>> cc7b49dc4d934ad711bc15dc9d0131ee398d2367
 
 ## 2. Learning Method
 
@@ -184,12 +179,10 @@ theorem implication_transitivity (P Q R : Prop)
   exact hp
 ```
 
-<<<<<<< HEAD
 **Explanation:**
 =======
 
 四、使用到的 Lean 證明策略
->>>>>>> cc7b49dc4d934ad711bc15dc9d0131ee398d2367
 
 This proof combines `intro`, `apply`, and `exact` to construct a logical argument step by step.
 
@@ -197,7 +190,6 @@ This proof combines `intro`, `apply`, and `exact` to construct a logical argumen
 
 The following table summarizes the Lean proof tactics used in this assignment.
 
-<<<<<<< HEAD
 | Tactic | Description |
 |---|---|
 | `intro` | Introduces assumptions or universally quantified variables into the proof context. |
@@ -234,10 +226,4 @@ This assignment completed **10 Lean 4 proof exercises** covering propositional l
 The exercises demonstrated how mathematical properties can be expressed as formal theorems and verified through Lean's type checking system.
 
 By combining AI-assisted learning with Lean's formal verification capabilities, I developed a clearer understanding of mathematical logic, proof construction, and the importance of correctness in formal mathematical proofs.
-=======
-六、結論
-本作業完成命題邏輯與自然數運算共十項 Lean 證明練習，涵蓋合取、析取、
-否定、蘊含、加法與乘法性質。透過 Lean 的型別檢查，可以確認每個證明
-是否符合所宣告的定理，進一步體會形式化數學證明的嚴謹性。
 
->>>>>>> cc7b49dc4d934ad711bc15dc9d0131ee398d2367
