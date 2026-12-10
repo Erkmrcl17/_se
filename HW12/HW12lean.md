@@ -10,15 +10,12 @@ This assignment uses **Lean 4** to study formal mathematical proofs through theo
 
 The main learning objectives are:
 
-<<<<<<< HEAD
 - Understand how to declare theorems in Lean 4.
 - Convert mathematical statements into formal propositions.
 - Practice logical connectives and mathematical operations.
 - Apply different proof tactics to construct formal proofs.
 - Understand how Lean's type checker verifies mathematical proofs.
-=======
 三、形式化證明實作
->>>>>>> cc7b49dc4d934ad711bc15dc9d0131ee398d2367
 
 ## 2. Learning Method
 

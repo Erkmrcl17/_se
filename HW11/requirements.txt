@@ -1,0 +1,2 @@
+anthropic>=0.40.0
+tzdata   # Windows 使用者需要，讓 zoneinfo 能找到時區資料
