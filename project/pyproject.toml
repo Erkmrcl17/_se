@@ -1,0 +1,13 @@
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+# E/W: pycodestyle, F: pyflakes, I: import 排序, B: bugbear, UP: 升級新語法
+select = ["E", "W", "F", "I", "B", "UP"]
+# FastAPI 的 Depends() 寫在參數預設值是官方標準寫法
+ignore = ["B008"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-v --cov=app --cov-report=term-missing"

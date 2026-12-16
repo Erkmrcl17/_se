@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>短網址服務</title>
+<style>
+  :root {
+    --paper: #edf1ef;
+    --surface: #ffffff;
+    --ink: #172326;
+    --muted: #5b6b6e;
+    --line: #c9d3d0;
+    --accent: #0e6b63;
+    --accent-ink: #ffffff;
+    --error: #b83a18;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --paper: #121b1d;
+      --surface: #1b272a;
+      --ink: #e6eeec;
+      --muted: #93a5a8;
+      --line: #324246;
+      --accent: #3fb5a8;
+      --accent-ink: #0b1517;
+      --error: #ff8a65;
+      color-scheme: dark;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+    line-height: 1.6;
+  }
+  main { max-width: 680px; margin: 0 auto; padding: 56px 20px 80px; }
+  h1 { font-size: 2rem; margin: 0 0 4px; letter-spacing: 0.02em; }
+  .lead { color: var(--muted); margin: 0 0 32px; }
+  label { display: block; font-weight: 600; margin: 18px 0 6px; }
+  .hint { font-weight: 400; color: var(--muted); font-size: 0.875rem; }
+  input {
+    width: 100%; padding: 12px 14px; font: inherit; color: inherit;
+    background: var(--surface); border: 1px solid var(--line); border-radius: 6px;
+  }
+  input:focus-visible, button:focus-visible {
+    outline: 3px solid var(--accent); outline-offset: 2px;
+  }
+  button {
+    font: inherit; cursor: pointer; border-radius: 6px; padding: 11px 20px;
+    border: 1px solid var(--accent); background: var(--accent); color: var(--accent-ink);
+    font-weight: 600;
+  }
+  button.quiet { background: transparent; color: var(--accent); padding: 6px 12px; font-weight: 500; }
+  button.danger { border-color: var(--error); color: var(--error); }
+  button:disabled { opacity: 0.6; cursor: progress; }
+  form button[type=submit] { margin-top: 22px; }
+  .error { color: var(--error); min-height: 1.6em; margin: 14px 0 0; }
+
+  /* 結果：短網址本身是這個頁面最重要的東西，所以用大字呈現 */
+  .result {
+    margin-top: 28px; padding: 22px; background: var(--surface);
+    border-left: 6px solid var(--accent); border-radius: 0 6px 6px 0;
+  }
+  .result[hidden] { display: none; }
+  .short {
+    font-family: ui-monospace, "SF Mono", Consolas, monospace;
+    font-size: 1.5rem; font-weight: 700; word-break: break-all; margin: 0 0 4px;
+  }
+  .orig { color: var(--muted); font-size: 0.875rem; word-break: break-all; margin: 0 0 14px; }
+
+  h2 { font-size: 1.125rem; margin: 48px 0 12px; }
+  .empty { color: var(--muted); }
+  table { width: 100%; border-collapse: collapse; background: var(--surface); border-radius: 6px; overflow: hidden; }
+  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+  th { font-size: 0.875rem; color: var(--muted); font-weight: 600; }
+  td.code { font-family: ui-monospace, "SF Mono", Consolas, monospace; }
+  td.num { font-variant-numeric: tabular-nums; }
+  td.act { text-align: right; white-space: nowrap; }
+  .table-wrap { overflow-x: auto; }
+  @media (prefers-reduced-motion: no-preference) {
+    button { transition: opacity .15s; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>短網址服務</h1>
+  <p class="lead">貼上很長的網址，取得可以分享的短連結，並查看被點了幾次。</p>
+
+  <form id="form" novalidate>
+    <label for="url">原始網址</label>
+    <input id="url" type="url" placeholder="https://example.com/很長的網址..." required autocomplete="off">
+
+    <label for="custom">自訂短代碼 <span class="hint">（選填，3–32 個英數字、底線或連字號）</span></label>
+    <input id="custom" type="text" placeholder="例如 my-link" autocomplete="off" maxlength="32">
+
+    <button type="submit" id="submit">建立短網址</button>
+    <p class="error" id="error" role="alert"></p>
+  </form>
+
+  <section class="result" id="result" hidden aria-live="polite">
+    <p class="short" id="short"></p>
+    <p class="orig" id="orig"></p>
+    <button type="button" id="copy">複製短網址</button>
+  </section>
+
+  <h2>這次建立的連結</h2>
+  <p class="empty" id="empty">還沒有連結。建立第一個短網址後會顯示在這裡。</p>
+  <div class="table-wrap">
+    <table id="table" hidden>
+      <thead><tr><th>短代碼</th><th>點擊數</th><th></th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const links = []; // 只存在目前頁面的記憶體中，重新整理就清空
+
+function showError(msg) { $("error").textContent = msg || ""; }
+
+// FastAPI 的 422 錯誤是陣列格式，轉成人看得懂的訊息
+function errorText(body, status) {
+  if (typeof body?.detail === "string") return body.detail;
+  if (status === 422) {
+    const fields = (body?.detail || []).map((d) => d.loc?.[d.loc.length - 1]);
+    if (fields.includes("url")) return "網址格式不正確，請以 http:// 或 https:// 開頭";
+    if (fields.includes("custom_code")) return "短代碼需為 3–32 個英數字、底線或連字號";
+  }
+  return "發生錯誤，請稍後再試";
+}
+
+async function api(path, options) {
+  const res = await fetch(path, options);
+  const body = res.status === 204 ? null : await res.json().catch(() => null);
+  if (!res.ok) throw new Error(errorText(body, res.status));
+  return body;
+}
+
+$("form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  showError("");
+  const payload = { url: $("url").value.trim() };
+  const custom = $("custom").value.trim();
+  if (custom) payload.custom_code = custom;
+
+  $("submit").disabled = true;
+  try {
+    const data = await api("/api/urls", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    $("short").textContent = data.short_url;
+    $("orig").textContent = "→ " + data.original_url;
+    $("result").hidden = false;
+    $("copy").textContent = "複製短網址";
+    links.unshift(data);
+    render();
+  } catch (err) {
+    showError(err.message);
+  } finally {
+    $("submit").disabled = false;
+  }
+});
+
+$("copy").addEventListener("click", async () => {
+  try {
+    await navigator.clipboard.writeText($("short").textContent);
+    $("copy").textContent = "已複製";
+  } catch {
+    $("copy").textContent = "請手動選取複製";
+  }
+});
+
+async function refresh(code) {
+  try {
+    const fresh = await api("/api/urls/" + encodeURIComponent(code));
+    links[links.findIndex((l) => l.code === code)] = fresh;
+    render();
+  } catch (err) { showError(err.message); }
+}
+
+async function remove(code) {
+  if (!confirm("確定要刪除 " + code + " 嗎？刪除後這個短網址就不能用了。")) return;
+  try {
+    await api("/api/urls/" + encodeURIComponent(code), { method: "DELETE" });
+    links.splice(links.findIndex((l) => l.code === code), 1);
+    render();
+  } catch (err) { showError(err.message); }
+}
+
+function button(text, cls, handler) {
+  const b = document.createElement("button");
+  b.type = "button"; b.className = cls; b.textContent = text;
+  b.addEventListener("click", handler);
+  return b;
+}
+
+function render() {
+  const rows = $("rows");
+  rows.replaceChildren();
+  $("table").hidden = links.length === 0;
+  $("empty").hidden = links.length > 0;
+  for (const l of links) {
+    const tr = document.createElement("tr");
+    const code = document.createElement("td");
+    code.className = "code";
+    const a = document.createElement("a");
+    a.href = l.short_url; a.target = "_blank"; a.rel = "noopener";
+    a.textContent = l.code; a.style.color = "var(--accent)";
+    code.append(a);
+    const clicks = document.createElement("td");
+    clicks.className = "num"; clicks.textContent = l.clicks;
+    const act = document.createElement("td");
+    act.className = "act";
+    act.append(
+      button("更新點擊數", "quiet", () => refresh(l.code)),
+      button("刪除", "quiet danger", () => remove(l.code)),
+    );
+    tr.append(code, clicks, act);
+    rows.append(tr);
+  }
+}
+render();
+</script>
+</body>
+</html>
